@@ -369,6 +369,13 @@
         }
       }
 
+      function configureLevelDifficulty() {
+        const center = paddle.x + paddle.w / 2;
+        paddle.baseWidth = Math.max(92, 152 - Math.floor((level - 1) * 1.25));
+        paddle.w = widePaddleTime > 0 ? paddle.baseWidth * 2 : paddle.baseWidth;
+        paddle.x = Math.max(12, Math.min(width - paddle.w - 12, center - paddle.w / 2));
+      }
+
       function makeBricks() {
         const columns = Math.min(18, 8 + level);
         const rows = Math.min(10, 4 + level);
@@ -399,17 +406,22 @@
         cells.sort((a, b) => priority(a) - priority(b));
         const brickCount = Math.min(cells.length, 45 + (level - 1) * 2);
         const includedCells = new Set(cells.slice(0, brickCount).map(({ row, col }) => `${row}:${col}`));
+        const armorPeriod = Math.max(5, 10 - Math.floor(level / 10));
         bricks = [];
         for (let row = 0; row < rows; row++) {
           for (let col = 0; col < columns; col++) {
             if (!includedCells.has(`${row}:${col}`)) continue;
+            const armored = level >= 8 && (row * columns + col + level) % armorPeriod === 0;
+            const hits = armored ? (level >= 35 ? 3 : 2) : 1;
             bricks.push({
               x: left + col * (brickWidth + gap),
               y: 76 + row * (brickHeight + 12),
               w: brickWidth,
               h: brickHeight,
-              color: colors[(row + level - 1) % colors.length],
-              alive: true
+              color: armored ? "#ffd166" : colors[(row + level - 1) % colors.length],
+              alive: true,
+              hits,
+              maxHits: hits
             });
           }
         }
@@ -425,7 +437,7 @@
           paddle.y - 11,
           0,
           0,
-          Math.min(540, 390 + (level - 1) * 28)
+          Math.min(620, 390 + (level - 1) * 4.5)
         ));
       }
 
@@ -456,9 +468,11 @@
         score = 0;
         lives = 3;
         level = loadSavedLevel();
-        paddle.x = width / 2 - paddle.w / 2;
-        paddle.w = paddle.baseWidth;
         widePaddleTime = 0;
+        paddle.baseWidth = 152;
+        paddle.w = paddle.baseWidth;
+        paddle.x = width / 2 - paddle.w / 2;
+        configureLevelDifficulty();
         powerups = [];
         notice = "";
         particles = [];
@@ -470,7 +484,7 @@
         showOverlay(
           hasSavedProgress ? "Checkpoint restored" : "Ready when you are",
           hasSavedProgress ? `Welcome back to level ${level}.` : "Break the pattern.",
-          hasSavedProgress ? "Your level progress was saved. Clear this board to unlock the next level with more bricks." : "Clear the neon bricks, keep the ball in play, and chase a new high score. Each level adds more blocks in a new layout.",
+          hasSavedProgress ? "Your level progress was saved. Clear this board to unlock the next level with a faster ball, a smaller paddle, and tougher bricks." : "Clear the neon bricks, keep the ball in play, and chase a new high score. Each level adds more blocks and ramps up the challenge.",
           hasSavedProgress ? "Continue" : "Start game"
         );
         statusText.textContent = hasSavedProgress ? "Progress restored" : "Ready to play";
@@ -623,11 +637,13 @@
             const dy = ball.y - nearestY;
             if (dx * dx + dy * dy > ball.r * ball.r) continue;
 
-            brick.alive = false;
-            score += 10;
+            const destroyed = brick.hits === 1;
+            if (destroyed) brick.alive = false;
+            else brick.hits -= 1;
+            score += destroyed ? 10 : 5;
             syncHud();
-            addBurst(nearestX, nearestY, brick.color);
-            dropPowerup(nearestX, nearestY);
+            addBurst(nearestX, nearestY, destroyed ? brick.color : "#fff0bd");
+            if (destroyed) dropPowerup(nearestX, nearestY);
             if (Math.abs(dx) > Math.abs(dy)) ball.vx *= -1;
             else ball.vy *= -1;
             break;
@@ -647,13 +663,13 @@
             return;
           }
           level += 1;
+          configureLevelDifficulty();
           const progressSaved = saveLevelProgress(level);
-          for (const ball of balls) ball.speed = Math.min(540, ball.speed + 28);
           makeBricks();
           resetBall();
           state = "ready";
           notice = progressSaved
-            ? `Level ${level} unlocked and saved. The next layout moves faster.`
+            ? `Level ${level} unlocked and saved. The ball is faster, the paddle is smaller, and some bricks need extra hits.`
             : `Level ${level} unlocked, but progress could not be saved in this browser.`;
           syncHud();
           statusText.textContent = progressSaved ? "Progress saved" : "Progress not saved";
@@ -717,6 +733,13 @@
           ctx.fillStyle = "rgba(255,255,255,.24)";
           roundedRect(brick.x + 5, brick.y + 4, brick.w - 10, 2, 1);
           ctx.fill();
+          if (brick.maxHits > 1) {
+            ctx.fillStyle = "#182033";
+            ctx.font = "700 12px system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(String(brick.hits), brick.x + brick.w / 2, brick.y + brick.h / 2 + 1);
+          }
         }
 
         for (const particle of particles) {

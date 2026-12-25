@@ -2,7 +2,7 @@
 
 [**Play Neon Breakout**](https://philiphon456.github.io/neon-breakout/)
 
-A neon-style Breakout game with 50 levels, falling power-ups, and saved level progress.
+A neon-style Breakout game with 50 levels, falling power-ups, and saved level progress. The ball speeds up, the paddle shrinks, and armored bricks appear as you advance.
 
 ## How to play
 

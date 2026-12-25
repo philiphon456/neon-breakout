@@ -1,4 +1,4 @@
-const CACHE_NAME = "neon-breakout-v2";
+const CACHE_NAME = "neon-breakout-v3";
 const APP_BASE = new URL("./", self.location.href);
 const INDEX_URL = new URL("index.html", APP_BASE);
 const APP_SHELL = [
