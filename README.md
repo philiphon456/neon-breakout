@@ -2,7 +2,7 @@
 
 [**Play Neon Breakout**](https://philiphon456.github.io/neon-breakout/)
 
-A neon-style Breakout game with 1,000 levels, falling power-ups, and saved level progress.
+A neon-style Breakout game with 50 levels, falling power-ups, and saved level progress.
 
 ## How to play
 

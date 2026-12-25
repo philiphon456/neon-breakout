@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Neon Breakout",
   "short_name": "Breakout",
-  "description": "A neon-styled Breakout arcade game with 1,000 levels and power-ups.",
+  "description": "A neon-styled Breakout arcade game with 50 levels and power-ups.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#080b14">
-  <meta name="description" content="A neon-styled Breakout arcade game with 1,000 levels and power-ups.">
+  <meta name="description" content="A neon-styled Breakout arcade game with 50 levels and power-ups.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <title>Neon Breakout</title>
   <style>
     :root {
@@ -279,7 +279,7 @@
       <div class="hud" aria-live="polite">
         <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="score">00000</span></div>
         <div class="stat"><span class="stat-label">Lives</span><span class="stat-value lives" id="lives">♥ ♥ ♥</span></div>
-        <div class="stat"><span class="stat-label">Level / 1000</span><span class="stat-value" id="level">0001</span></div>
+        <div class="stat"><span class="stat-label">Level / 50</span><span class="stat-value" id="level">01</span></div>
         <button class="icon-button" id="pauseButton" type="button" aria-label="Pause game" title="Pause (P)">Ⅱ</button>
       </div>
 
@@ -325,7 +325,7 @@
 
       const width = canvas.width;
       const height = canvas.height;
-      const maxLevel = 1000;
+      const maxLevel = 50;
       const progressStorageKey = "neon-breakout-saved-level";
       const keys = new Set();
       const paddle = { x: width / 2 - 76, y: height - 42, w: 152, baseWidth: 152, h: 13, speed: 610 };
@@ -352,7 +352,7 @@
       function loadSavedLevel() {
         try {
           const savedLevel = Number(localStorage.getItem(progressStorageKey));
-          return Number.isInteger(savedLevel) && savedLevel >= 1 && savedLevel <= maxLevel ? savedLevel : 1;
+          return Number.isInteger(savedLevel) && savedLevel >= 1 ? Math.min(savedLevel, maxLevel) : 1;
         } catch (error) {
           console.error("Could not load saved Breakout progress.", error);
           return 1;
@@ -432,7 +432,7 @@
       function syncHud() {
         scoreDisplay.textContent = String(score).padStart(5, "0");
         livesDisplay.textContent = lives > 0 ? Array(lives).fill("♥").join(" ") : "—";
-        levelDisplay.textContent = String(level).padStart(4, "0");
+        levelDisplay.textContent = String(level).padStart(2, "0");
       }
 
       function showOverlay(label, title, message, buttonText) {
@@ -641,9 +641,9 @@
           if (level === maxLevel) {
             state = "victory";
             const progressSaved = saveLevelProgress(level);
-            statusText.textContent = "All 1,000 levels cleared!";
+            statusText.textContent = "All 50 levels cleared!";
             const savedMessage = progressSaved ? " Your final level is saved." : " Progress could not be saved in this browser.";
-            showOverlay("Level 1,000 complete", "A thousand levels. Incredible.", `You finished the whole run with a score of ${String(score).padStart(5, "0")}!${savedMessage}`, "Play again");
+            showOverlay("Level 50 complete", "You beat the game!", `You finished all 50 levels with a score of ${String(score).padStart(5, "0")}!${savedMessage}`, "Play again");
             return;
           }
           level += 1;
